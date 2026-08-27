@@ -6,13 +6,14 @@
 <title>tuandv.id.vn</title>
 <style>
   :root {
-    --bg: #0f1115;
-    --card: #171a21;
-    --card-hover: #1e222b;
-    --border: #262b35;
-    --text: #e8eaed;
-    --text-dim: #8b93a1;
-    --accent: #5eb594;
+    --bg: #F7F3EA;
+    --card: #FFFDF8;
+    --card-hover: #F1ECE1;
+    --border: #E3DCCC;
+    --text: #1F1D1A;
+    --text-dim: #8A8172;
+    --accent: #2E6B54;
+    --accent-text: #FFFDF8;
   }
   * { box-sizing: border-box; }
   body {
@@ -81,12 +82,12 @@
     text-transform: uppercase;
     padding: 2px 8px;
     border-radius: 999px;
-    background: rgba(94, 181, 148, 0.15);
+    background: rgba(46, 107, 84, 0.12);
     color: var(--accent);
     width: fit-content;
   }
   .card.disabled .badge {
-    background: rgba(139, 147, 161, 0.15);
+    background: rgba(138, 129, 114, 0.15);
     color: var(--text-dim);
   }
   footer {
@@ -137,7 +138,7 @@
     border-radius: 50%;
     object-fit: cover;
     background: var(--accent);
-    color: #0f1115;
+    color: var(--accent-text);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -155,7 +156,7 @@
     border-radius: 12px;
     border: 1px solid var(--border);
     background: var(--card);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 8px 24px rgba(70, 45, 15, 0.16);
   }
   .user-menu.open { display: flex; }
   .user-menu button {
@@ -210,7 +211,7 @@
   }
   .auth-modal input:focus { border-color: var(--accent); }
   .auth-modal .error {
-    color: #e0685f;
+    color: #A9462F;
     font-size: 12px;
     margin: 0 0 8px;
   }
@@ -220,7 +221,7 @@
     border-radius: 10px;
     border: none;
     background: var(--accent);
-    color: #0f1115;
+    color: var(--accent-text);
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
