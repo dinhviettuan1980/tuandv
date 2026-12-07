@@ -482,27 +482,46 @@
       errorEl.style.display = 'block';
     }
 
-    function renderAuthBar(fbUser) {
+    // Đăng xuất toàn hệ thống: Firebase + cookie hiển thị + cổng SSO (/oauth2/logout → Keycloak).
+    async function logoutAll() {
+      clearIdentityCookie();
+      try { await signOut(auth); } catch {}
+      location.href = '/oauth2/logout';
+    }
+
+    // Người dùng của cổng SSO (oauth2-proxy). null nếu trang không đứng sau cổng.
+    let ssoUser = null;
+    try {
+      const r = await fetch('/oauth2/userinfo', { credentials: 'same-origin' });
+      if (r.ok) {
+        const d = await r.json();
+        const name = d.preferredUsername || d.user || d.email;
+        if (name) ssoUser = { name, avatar: null };
+      }
+    } catch {}
+
+    // user: { name, avatar } | null
+    function renderAuthBar(user) {
       const bar = document.getElementById('authBar');
 
-      if (!fbUser) {
+      if (!user) {
         bar.innerHTML = '<button class="btn-login" id="openLoginBtn">Đăng nhập</button>';
         document.getElementById('openLoginBtn').addEventListener('click', openAuthModal);
         return;
       }
 
-      const name = fbUser.displayName || fbUser.email;
+      const name = user.name;
       bar.innerHTML =
         '<div style="position:relative">' +
         '<div class="user-chip" id="userChipBtn"></div>' +
-        '<div class="user-menu" id="userMenu"><button id="logoutBtn">Đăng xuất</button></div>' +
+        '<div class="user-menu" id="userMenu"><button id="logoutBtn">Đăng xuất toàn hệ thống</button></div>' +
         '</div>';
 
       const chip = document.getElementById('userChipBtn');
-      if (fbUser.photoURL) {
+      if (user.avatar) {
         const img = document.createElement('img');
         img.className = 'avatar';
-        img.src = fbUser.photoURL;
+        img.src = user.avatar;
         img.alt = '';
         chip.appendChild(img);
       } else {
@@ -518,7 +537,7 @@
       chip.addEventListener('click', () => {
         document.getElementById('userMenu').classList.toggle('open');
       });
-      document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
+      document.getElementById('logoutBtn').addEventListener('click', logoutAll);
     }
 
     function openAuthModal() {
@@ -568,11 +587,18 @@
       signInWithPopup(auth, new FacebookAuthProvider()).then(closeAuthModal).catch(showError);
     });
 
-    onAuthStateChanged(auth, (fbUser) => {
-      if (fbUser) setIdentityCookie({ name: fbUser.displayName || fbUser.email, avatar: fbUser.photoURL });
-      else clearIdentityCookie();
-      renderAuthBar(fbUser);
-    });
+    if (ssoUser) {
+      // Đã đăng nhập qua cổng SSO — hiển thị tài khoản SSO, bỏ qua Firebase.
+      setIdentityCookie(ssoUser);
+      renderAuthBar(ssoUser);
+    } else {
+      onAuthStateChanged(auth, (fbUser) => {
+        const user = fbUser ? { name: fbUser.displayName || fbUser.email, avatar: fbUser.photoURL } : null;
+        if (user) setIdentityCookie(user);
+        else clearIdentityCookie();
+        renderAuthBar(user);
+      });
+    }
   </script>
 </body>
 </html>
