@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quản lý người dùng — tuandv.id.vn</title>
+<meta name="robots" content="noindex" />
+<style>
+  :root {
+    --bg: #F7F3EA; --card: #FFFDF8; --card-hover: #F1ECE1; --border: #E3DCCC;
+    --text: #1F1D1A; --text-dim: #8A8172; --accent: #2E6B54; --accent-text: #FFFDF8;
+    --danger: #A3392B; --ok: #2E6B54;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 24px 16px 48px;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  header h1 { font-size: 22px; margin: 0; letter-spacing: -0.02em; flex: 1; }
+  header a.home { color: var(--text-dim); text-decoration: none; font-size: 14px; }
+  .who { font-size: 13px; color: var(--text-dim); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .toolbar input[type=search] { flex: 1; min-width: 180px; }
+  input, select {
+    font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: #fff; color: var(--text); width: 100%;
+  }
+  .toolbar select { width: auto; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  button {
+    font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+  }
+  button:hover { background: var(--card-hover); }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button.primary:hover { filter: brightness(1.08); }
+  button.danger { color: var(--danger); }
+  button.danger:hover { background: #F6E4E0; border-color: var(--danger); }
+  button:disabled { opacity: .6; cursor: default; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-dim); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  td.actions { text-align: right; white-space: nowrap; }
+  td.actions button { padding: 5px 10px; font-size: 13px; }
+  .muted { color: var(--text-dim); }
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #E6EFE9; color: var(--accent); margin: 1px 2px 1px 0; }
+  .badge.off { background: #F0E6E3; color: var(--danger); }
+  .center { text-align: center; padding: 48px 16px; }
+  .msg { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; font-size: 14px; display: none; }
+  .msg.err { display: block; background: #F6E4E0; color: var(--danger); }
+  .msg.ok { display: block; background: #E6EFE9; color: var(--ok); }
+  dialog { border: 1px solid var(--border); border-radius: 14px; padding: 0; width: min(460px, 94vw); background: var(--card); color: var(--text); }
+  dialog::backdrop { background: rgba(31, 29, 26, .45); }
+  dialog form { padding: 20px; display: grid; gap: 10px; }
+  dialog h2 { margin: 0 0 4px; font-size: 18px; }
+  label { font-size: 13px; color: var(--text-dim); display: grid; gap: 4px; }
+  label.check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 14px; }
+  label.check input { width: auto; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin: 0; }
+  legend { font-size: 13px; color: var(--text-dim); padding: 0 4px; }
+  .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+  @media (max-width: 640px) {
+    .hide-sm { display: none; }
+    .row2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="home" href="/">← tuandv.id.vn</a>
+    <h1>Quản lý người dùng</h1>
+    <span class="who" id="who"></span>
+    <button id="logoutBtn" hidden>Đăng xuất</button>
+  </header>
+
+  <div id="loginView" class="card center" hidden>
+    <p>Trang này dành cho quản trị viên SSO (Keycloak).</p>
+    <button class="primary" id="loginBtn">Đăng nhập quản trị</button>
+  </div>
+
+  <div id="appView" hidden>
+    <p class="msg" id="msg"></p>
+    <div class="card">
+      <div class="toolbar">
+        <select id="realmSel" title="Realm"></select>
+        <input type="search" id="search" placeholder="Tìm theo tên đăng nhập, email, họ tên…" />
+        <button class="primary" id="addBtn">+ Thêm người dùng</button>
+      </div>
+      <table>
+        <thead><tr>
+          <th>Tên đăng nhập</th><th class="hide-sm">Họ tên</th><th class="hide-sm">Email</th>
+          <th>Trạng thái</th><th></th>
+        </tr></thead>
+        <tbody id="rows"><tr><td colspan="5" class="muted">Đang tải…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <form id="userForm" method="dialog">
+    <h2 id="dlgTitle">Thêm người dùng</h2>
+    <label>Tên đăng nhập <input id="fUsername" required autocomplete="off" /></label>
+    <div class="row2">
+      <label>Họ <input id="fLast" autocomplete="off" /></label>
+      <label>Tên <input id="fFirst" autocomplete="off" /></label>
+    </div>
+    <label>Email <input id="fEmail" type="email" autocomplete="off" /></label>
+    <label><span id="pwLabel">Mật khẩu</span> <input id="fPassword" type="password" autocomplete="new-password" /></label>
+    <label class="check"><input type="checkbox" id="fTemp" /> Bắt đổi mật khẩu ở lần đăng nhập tới</label>
+    <label class="check"><input type="checkbox" id="fEnabled" checked /> Cho phép đăng nhập</label>
+    <fieldset id="rolesBox" hidden><legend>Quyền (realm role)</legend><div id="rolesList"></div></fieldset>
+    <p class="msg" id="dlgMsg"></p>
+    <div class="dlg-actions">
+      <button type="button" id="cancelBtn">Huỷ</button>
+      <button type="submit" class="primary" id="saveBtn">Lưu</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module">
+  // Đăng nhập quản trị: Keycloak realm master, client public "user-admin" (OIDC + PKCE).
+  // Thao tác qua Keycloak Admin REST API — cùng origin tuandv.id.vn nên không cần CORS/backend.
+  const KC = `${location.origin}/auth`;
+  const OIDC = `${KC}/realms/master/protocol/openid-connect`;
+  const CLIENT_ID = 'user-admin';
+  const REDIRECT = `${location.origin}${location.pathname}`;
+  const TK = 'ua_tokens', PK = 'ua_pending';
+  const HIDDEN_ROLES = /^(default-roles-|offline_access$|uma_authorization$)/;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const b64url = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const rnd = () => b64url(crypto.getRandomValues(new Uint8Array(32)));
+  const claims = (jwt) => { try { return JSON.parse(decodeURIComponent(escape(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch { return {}; } };
+
+  // ---------- OIDC ----------
+  const loadTok = () => { try { return JSON.parse(sessionStorage.getItem(TK)); } catch { return null; } };
+  const saveTok = (t) => { const s = { access: t.access_token, refresh: t.refresh_token, id: t.id_token || loadTok()?.id, exp: Date.now() + t.expires_in * 1000 }; sessionStorage.setItem(TK, JSON.stringify(s)); return s; };
+  async function tokenReq(params) {
+    const r = await fetch(`${OIDC}/token`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: CLIENT_ID, ...params }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error_description || d.error || 'Đăng nhập thất bại');
+    return d;
+  }
+  async function login() {
+    const verifier = rnd(), state = rnd();
+    const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+    sessionStorage.setItem(PK, JSON.stringify({ verifier, state }));
+    location.assign(`${OIDC}/auth?` + new URLSearchParams({ client_id: CLIENT_ID, response_type: 'code', scope: 'openid', redirect_uri: REDIRECT, state, code_challenge: challenge, code_challenge_method: 'S256' }));
+  }
+  async function handleCallback() {
+    const u = new URL(location.href), code = u.searchParams.get('code'), state = u.searchParams.get('state');
+    let p = null; try { p = JSON.parse(sessionStorage.getItem(PK)); } catch {}
+    if (!code || !p || state !== p.state) return;
+    sessionStorage.removeItem(PK);
+    history.replaceState(null, '', location.pathname);
+    saveTok(await tokenReq({ grant_type: 'authorization_code', code, redirect_uri: REDIRECT, code_verifier: p.verifier }));
+  }
+  let refreshing = null;
+  async function accessToken() {
+    const s = loadTok();
+    if (!s) return null;
+    if (s.exp - Date.now() > 20000) return s.access;
+    refreshing ||= tokenReq({ grant_type: 'refresh_token', refresh_token: s.refresh })
+      .then((t) => saveTok(t).access).catch(() => { sessionStorage.removeItem(TK); return null; })
+      .finally(() => { refreshing = null; });
+    return refreshing;
+  }
+  function logout() {
+    const s = loadTok(); sessionStorage.removeItem(TK);
+    const q = new URLSearchParams({ client_id: CLIENT_ID, post_logout_redirect_uri: REDIRECT });
+    if (s?.id) q.set('id_token_hint', s.id);
+    location.assign(`${OIDC}/logout?${q}`);
+  }
+
+  // ---------- Admin API ----------
+  async function api(path, opts = {}) {
+    const tok = await accessToken();
+    if (!tok) { showLogin(); throw new Error('Phiên đăng nhập đã hết, hãy đăng nhập lại'); }
+    const r = await fetch(`${KC}/admin/realms${path}`, {
+      ...opts,
+      headers: { Authorization: `Bearer ${tok}`, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+    if (r.status === 401) { sessionStorage.removeItem(TK); showLogin(); throw new Error('Phiên đăng nhập đã hết'); }
+    if (r.status === 403) throw new Error('Tài khoản này không có quyền quản trị người dùng');
+    const text = await r.text();
+    const data = text ? JSON.parse(text) : null;
+    if (!r.ok) throw new Error(data?.errorMessage || data?.error_description || data?.error || `Lỗi ${r.status}`);
+    return { data, location: r.headers.get('Location') };
+  }
+
+  // ---------- UI ----------
+  let realm = new URLSearchParams(location.search).get('realm') || 'tuandv';
+  let users = [], realmRoles = [], editing = null;
+
+  const flash = (el, text, ok = false) => { el.textContent = text; el.className = 'msg ' + (text ? (ok ? 'ok' : 'err') : ''); };
+  function showLogin() { $('loginView').hidden = false; $('appView').hidden = true; $('logoutBtn').hidden = true; $('who').textContent = ''; }
+
+  async function loadRealms() {
+    const { data } = await api('');
+    const names = data.map((r) => r.realm).filter((n) => n !== 'master');
+    if (!names.includes(realm)) realm = names[0] || 'master';
+    $('realmSel').innerHTML = names.map((n) => `<option ${n === realm ? 'selected' : ''}>${esc(n)}</option>`).join('');
+    $('realmSel').hidden = names.length < 2;
+  }
+  async function loadRoles() {
+    const { data } = await api(`/${encodeURIComponent(realm)}/roles`);
+    realmRoles = data.filter((r) => !HIDDEN_ROLES.test(r.name)).sort((a, b) => a.name.localeCompare(b.name));
+  }
+  async function loadUsers() {
+    $('rows').innerHTML = '<tr><td colspan="5" class="muted">Đang tải…</td></tr>';
+    const q = $('search').value.trim();
+    const { data } = await api(`/${encodeURIComponent(realm)}/users?briefRepresentation=true&max=500${q ? '&search=' + encodeURIComponent(q) : ''}`);
+    users = data.sort((a, b) => a.username.localeCompare(b.username));
+    render();
+  }
+  function render() {
+    if (!users.length) { $('rows').innerHTML = '<tr><td colspan="5" class="muted">Chưa có người dùng nào.</td></tr>'; return; }
+    $('rows').innerHTML = users.map((u) => `
+      <tr>
+        <td><strong>${esc(u.username)}</strong></td>
+        <td class="hide-sm">${esc([u.lastName, u.firstName].filter(Boolean).join(' ')) || '<span class="muted">—</span>'}</td>
+        <td class="hide-sm">${esc(u.email) || '<span class="muted">—</span>'}</td>
+        <td>${u.enabled ? '<span class="badge">Hoạt động</span>' : '<span class="badge off">Đã khoá</span>'}</td>
+        <td class="actions">
+          <button data-edit="${esc(u.id)}">Sửa</button>
+          <button class="danger" data-del="${esc(u.id)}">Xoá</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  async function openDialog(user) {
+    editing = user;
+    flash($('dlgMsg'), '');
+    $('dlgTitle').textContent = user ? `Sửa: ${user.username}` : 'Thêm người dùng';
+    $('fUsername').value = user?.username || '';
+    $('fUsername').disabled = !!user;
+    $('fFirst').value = user?.firstName || '';
+    $('fLast').value = user?.lastName || '';
+    $('fEmail').value = user?.email || '';
+    $('fPassword').value = '';
+    $('fPassword').required = !user;
+    $('pwLabel').textContent = user ? 'Mật khẩu mới (để trống nếu không đổi)' : 'Mật khẩu';
+    $('fTemp').checked = false;
+    $('fEnabled').checked = user ? !!user.enabled : true;
+    let has = new Set();
+    if (user) {
+      const { data } = await api(`/${encodeURIComponent(realm)}/users/${user.id}/role-mappings/realm`);
+      has = new Set(data.map((r) => r.name));
+    }
+    $('rolesBox').hidden = !realmRoles.length;
+    $('rolesList').innerHTML = realmRoles.map((r) => `
+      <label class="check"><input type="checkbox" value="${esc(r.name)}" ${has.has(r.name) ? 'checked' : ''} />
+        ${esc(r.name)}${r.description ? ` <span class="muted">— ${esc(r.description)}</span>` : ''}</label>`).join('');
+    $('dlg').showModal();
+    (user ? $('fLast') : $('fUsername')).focus();
+  }
+
+  async function save(e) {
+    e.preventDefault();
+    const btn = $('saveBtn'); btn.disabled = true; flash($('dlgMsg'), '');
+    const R = `/${encodeURIComponent(realm)}`;
+    try {
+      const body = {
+        firstName: $('fFirst').value.trim(), lastName: $('fLast').value.trim(),
+        email: $('fEmail').value.trim(), enabled: $('fEnabled').checked,
+      };
+      let id = editing?.id;
+      if (editing) {
+        await api(`${R}/users/${id}`, { method: 'PUT', body });
+      } else {
+        const username = $('fUsername').value.trim().toLowerCase();
+        if (!username) throw new Error('Nhập tên đăng nhập');
+        const res = await api(`${R}/users`, { method: 'POST', body: { ...body, username } });
+        id = res.location?.split('/').pop();
+        if (!id) { const { data } = await api(`${R}/users?exact=true&username=${encodeURIComponent(username)}`); id = data[0]?.id; }
+      }
+      const pw = $('fPassword').value;
+      if (pw) await api(`${R}/users/${id}/reset-password`, { method: 'PUT', body: { type: 'password', value: pw, temporary: $('fTemp').checked } });
+      else if (!editing) throw new Error('Nhập mật khẩu');
+
+      // Đồng bộ realm role theo checkbox
+      const want = new Set([...$('rolesList').querySelectorAll('input:checked')].map((i) => i.value));
+      const { data: cur } = await api(`${R}/users/${id}/role-mappings/realm`);
+      const curNames = new Set(cur.map((r) => r.name));
+      const add = realmRoles.filter((r) => want.has(r.name) && !curNames.has(r.name));
+      const del = realmRoles.filter((r) => !want.has(r.name) && curNames.has(r.name));
+      if (add.length) await api(`${R}/users/${id}/role-mappings/realm`, { method: 'POST', body: add });
+      if (del.length) await api(`${R}/users/${id}/role-mappings/realm`, { method: 'DELETE', body: del });
+
+      $('dlg').close();
+      flash($('msg'), editing ? `Đã lưu ${editing.username}` : 'Đã thêm người dùng', true);
+      await loadUsers();
+    } catch (err) {
+      flash($('dlgMsg'), err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function remove(u) {
+    if (!confirm(`Xoá người dùng "${u.username}"? Không thể hoàn tác.`)) return;
+    try {
+      await api(`/${encodeURIComponent(realm)}/users/${u.id}`, { method: 'DELETE' });
+      flash($('msg'), `Đã xoá ${u.username}`, true);
+      await loadUsers();
+    } catch (err) { flash($('msg'), err.message); }
+  }
+
+  // ---------- Wiring ----------
+  $('loginBtn').onclick = () => login();
+  $('logoutBtn').onclick = () => logout();
+  $('addBtn').onclick = () => openDialog(null).catch((e) => flash($('msg'), e.message));
+  $('cancelBtn').onclick = () => $('dlg').close();
+  $('userForm').onsubmit = save;
+  $('realmSel').onchange = async (e) => {
+    realm = e.target.value;
+    history.replaceState(null, '', `?realm=${encodeURIComponent(realm)}`);
+    try { await loadRoles(); await loadUsers(); } catch (err) { flash($('msg'), err.message); }
+  };
+  let t; $('search').oninput = () => { clearTimeout(t); t = setTimeout(() => loadUsers().catch((e) => flash($('msg'), e.message)), 300); };
+  $('rows').onclick = (e) => {
+    const ed = e.target.closest('[data-edit]'), dl = e.target.closest('[data-del]');
+    if (ed) openDialog(users.find((u) => u.id === ed.dataset.edit)).catch((err) => flash($('msg'), err.message));
+    if (dl) remove(users.find((u) => u.id === dl.dataset.del));
+  };
+
+  (async () => {
+    try { await handleCallback(); } catch (e) { flash($('msg'), e.message); }
+    if (!(await accessToken())) return showLogin();
+    $('loginView').hidden = true; $('appView').hidden = false; $('logoutBtn').hidden = false;
+    $('who').textContent = claims(loadTok().access).preferred_username || '';
+    try { await loadRealms(); await loadRoles(); await loadUsers(); }
+    catch (err) { flash($('msg'), err.message); $('rows').innerHTML = ''; }
+  })();
+</script>
+</body>
+</html>
