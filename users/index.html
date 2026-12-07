@@ -82,7 +82,7 @@
   </header>
 
   <div id="loginView" class="card center" hidden>
-    <p>Trang này dành cho quản trị viên SSO (Keycloak).</p>
+    <p>Trang này chỉ dành cho quản trị viên (tài khoản tuandv).</p>
     <button class="primary" id="loginBtn">Đăng nhập quản trị</button>
   </div>
 
@@ -127,10 +127,11 @@
 </dialog>
 
 <script type="module">
-  // Đăng nhập quản trị: Keycloak realm master, client public "user-admin" (OIDC + PKCE).
+  // Đăng nhập bằng tài khoản SSO realm tuandv (client public "user-admin", OIDC + PKCE). Chỉ tài khoản được
+  // cấp realm-management/manage-users (hiện là tuandv) gọi được Admin API — người khác nhận 403.
   // Thao tác qua Keycloak Admin REST API — cùng origin tuandv.id.vn nên không cần CORS/backend.
   const KC = `${location.origin}/auth`;
-  const OIDC = `${KC}/realms/master/protocol/openid-connect`;
+  const OIDC = `${KC}/realms/tuandv/protocol/openid-connect`;
   const CLIENT_ID = 'user-admin';
   const REDIRECT = `${location.origin}${location.pathname}`;
   const TK = 'ua_tokens', PK = 'ua_pending';
