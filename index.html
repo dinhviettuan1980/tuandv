@@ -193,6 +193,36 @@
   }
   .user-menu button:hover { background: var(--card-hover); }
 
+  /* Thẻ app có bản Android: nút tải APK nằm dưới phần mô tả (thẻ <a> không lồng được <a>). */
+  .card-box {
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .card-box:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card-box > a.card { flex: 1; border: 0; background: transparent; padding-bottom: 10px; }
+  .card-box > a.card:hover { background: transparent; transform: none; }
+  .apk-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 16px; }
+  a.apk {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  a.apk:hover { filter: brightness(1.12); }
+  @media (max-width: 520px) {
+    .apk-row { padding: 0 16px 14px 64px; }
+  }
+
 </style>
 </head>
 <body>
@@ -205,11 +235,16 @@
 
   <h2 class="group">Tiện ích</h2>
   <div class="grid">
-    <a class="card" href="https://vn-phone.tuandv.id.vn">
-      <span class="icon">📞</span>
-      <span class="name">Tra Số VN</span>
-      <span class="desc">Tra cứu số, lờ tin nhắn & cuộc gọi lạ — có app Android</span>
-    </a>
+    <div class="card-box">
+      <a class="card" href="https://vn-phone.tuandv.id.vn">
+        <span class="icon">📞</span>
+        <span class="name">Tra Số VN</span>
+        <span class="desc">Tra cứu số, lờ tin nhắn & cuộc gọi lạ — có app Android</span>
+      </a>
+      <div class="apk-row">
+        <a class="apk" href="https://vn-phone.tuandv.id.vn/download/TraSoVN.apk" download title="Tải file cài đặt cho Android">⬇ Tải APK</a>
+      </div>
+    </div>
 
     <a class="card" href="https://tuandv.id.vn/kinhdich/">
       <span class="icon">☯️</span>
@@ -217,11 +252,16 @@
       <span class="desc">Học Kinh Dịch, gieo quẻ, giải mộng</span>
     </a>
 
-    <a class="card" href="https://tuandv.id.vn/xsmb/">
-      <span class="icon">🎲</span>
-      <span class="name">XSMB</span>
-      <span class="desc">Thống kê & tư vấn xổ số miền Bắc</span>
-    </a>
+    <div class="card-box">
+      <a class="card" href="https://tuandv.id.vn/xsmb/">
+        <span class="icon">🎲</span>
+        <span class="name">XSMB</span>
+        <span class="desc">Thống kê & tư vấn xổ số miền Bắc</span>
+      </a>
+      <div class="apk-row">
+        <a class="apk" href="https://tuandv.id.vn/download/XSMB.apk" download title="Tải file cài đặt cho Android">⬇ Tải APK</a>
+      </div>
+    </div>
 
     <a class="card" href="https://covay.tuandv.id.vn">
       <span class="icon icon-pair">⚫⚪</span>
@@ -250,18 +290,6 @@
       <span class="desc">Ghi âm & tóm tắt cuộc họp</span>
     </a>
 
-    <a class="card" href="https://ksbvapi.tuandv.id.vn/ai-director/">
-      <span class="icon">🏥</span>
-      <span class="name">AI Director</span>
-      <span class="desc">Hỏi đáp báo cáo tuần bệnh viện</span>
-    </a>
-
-    <a class="card" href="https://ksbv.tuandv.id.vn">
-      <span class="icon">🧑‍⚕️</span>
-      <span class="name">Hospital AI Copilot</span>
-      <span class="desc">Trợ lý AI cho bệnh viện</span>
-    </a>
-
     <a class="card" href="https://connectdoctor.tuandv.id.vn/home">
       <span class="icon">🩺</span>
       <span class="name">ConnectDoctor</span>
@@ -272,17 +300,28 @@
   <h2 class="group">Nhà & văn phòng (cần đăng nhập)</h2>
   <div class="grid">
 
-    <a class="card" href="https://uni.tuandv.id.vn">
-      <span class="icon">🦜</span>
-      <span class="name">UniveralMonitor</span>
-      <span class="desc">Giám sát vẹt & nhận diện người (BirdMonitor + PeopleMonitor)</span>
-    </a>
+    <div class="card-box">
+      <a class="card" href="https://uni.tuandv.id.vn">
+        <span class="icon">🦜</span>
+        <span class="name">UniveralMonitor</span>
+        <span class="desc">Giám sát vẹt & nhận diện người (BirdMonitor + PeopleMonitor)</span>
+      </a>
+      <div class="apk-row">
+        <a class="apk" href="https://birdapi.tuandv.id.vn/api/android/apk" download title="Tải file cài đặt cho Android">⬇ APK BirdMonitor</a>
+      </div>
+    </div>
 
-    <a class="card" href="https://remote.tuandv.id.vn">
-      <span class="icon">🖥️</span>
-      <span class="name">RemoteDesk</span>
-      <span class="desc">Điều khiển máy tính từ xa</span>
-    </a>
+    <div class="card-box">
+      <a class="card" href="https://remote.tuandv.id.vn">
+        <span class="icon">🖥️</span>
+        <span class="name">RemoteDesk</span>
+        <span class="desc">Điều khiển máy tính từ xa</span>
+      </a>
+      <div class="apk-row">
+        <a class="apk" href="https://remote.tuandv.id.vn/dl/RemoteDesk-Viewer-Android.apk" download title="Tải file cài đặt cho Android">⬇ APK Viewer</a>
+        <a class="apk" href="https://remote.tuandv.id.vn/dl/RemoteDesk-Android.apk" download title="Tải file cài đặt cho Android">⬇ APK Agent</a>
+      </div>
+    </div>
   </div>
 
   <h2 class="group">Quản trị</h2>
