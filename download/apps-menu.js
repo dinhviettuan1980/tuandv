@@ -4,10 +4,11 @@
 (function () {
   if (window.__tdvAppsMenu) return;
   // Trong app Android của hệ thống (WebView tự gắn tên app vào User-Agent) thì không hiện nút.
-  if (/(KinhDichApp|XSMBApp|CoVayApp|LeChuaApp|MeetingApp|JobSearchApp|ConnectDoctorApp)\//.test(navigator.userAgent)) return;
+  if (/(KinhDichApp|XSMBApp|CoVayApp|LeChuaApp|MeetingApp|JobSearchApp|ConnectDoctorApp|TdvChatApp)\//.test(navigator.userAgent)) return;
   window.__tdvAppsMenu = true;
 
   var APPS = [
+    { name: 'Trò chuyện', desc: 'Chat, gọi thoại/video — đổ chuông cả khi tắt app', url: 'https://tuandv.id.vn/download/TdvChat.apk', icon: '💬' },
     { name: 'Tra Số VN', desc: 'Lọc tin nhắn, cuộc gọi và thông báo lạ', url: 'https://vn-phone.tuandv.id.vn/download/TraSoVN.apk', icon: '📞' },
     { name: 'Kinh Dịch', desc: 'Học tư duy biến đổi, gieo quẻ, giải mộng', url: 'https://tuandv.id.vn/download/KinhDich.apk', icon: '☯️' },
     { name: 'XSMB', desc: 'Kết quả xổ số miền Bắc', url: 'https://tuandv.id.vn/download/XSMB.apk', icon: '🎰' },
