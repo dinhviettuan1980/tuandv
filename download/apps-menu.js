@@ -4,7 +4,7 @@
 (function () {
   if (window.__tdvAppsMenu) return;
   // Trong app Android của hệ thống (WebView tự gắn tên app vào User-Agent) thì không hiện nút.
-  if (/(KinhDichApp|XSMBApp|CoVayApp|LeChuaApp|MeetingApp)\//.test(navigator.userAgent)) return;
+  if (/(KinhDichApp|XSMBApp|CoVayApp|LeChuaApp|MeetingApp|JobSearchApp)\//.test(navigator.userAgent)) return;
   window.__tdvAppsMenu = true;
 
   var APPS = [
@@ -14,6 +14,7 @@
     { name: 'Học Cờ Vây', desc: '48 bài học cờ vây tương tác', url: 'https://tuandv.id.vn/download/CoVay.apk', icon: '⚫' },
     { name: 'Lễ Chùa Từ Xa', desc: 'Đặt mâm lễ, phát bài khấn tại đền/chùa', url: 'https://tuandv.id.vn/download/LeChua.apk', icon: '🛕' },
     { name: 'AI Meeting', desc: 'Ghi âm và tóm tắt cuộc họp', url: 'https://tuandv.id.vn/download/Meeting.apk', icon: '🎙️' },
+    { name: 'AI Job Search', desc: 'Dashboard việc làm quét hằng ngày', url: 'https://tuandv.id.vn/download/JobSearch.apk', icon: '💼' },
     { name: 'RemoteDesk Viewer', desc: 'Điều khiển máy tính từ điện thoại', url: 'https://remote.tuandv.id.vn/dl/RemoteDesk-Viewer-Android.apk', icon: '🖥️' },
     { name: 'RemoteDesk Agent', desc: 'Cho phép điều khiển chiếc điện thoại này', url: 'https://remote.tuandv.id.vn/dl/RemoteDesk-Android.apk', icon: '📲' },
     { name: 'BirdMonitor', desc: 'Camera và loa trông chim', url: 'https://birdapi.tuandv.id.vn/api/android/apk', icon: '🐦' },
