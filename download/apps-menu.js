@@ -4,7 +4,7 @@
 (function () {
   if (window.__tdvAppsMenu) return;
   // Trong app Android của hệ thống (WebView tự gắn tên app vào User-Agent) thì không hiện nút.
-  if (/KinhDichApp\//.test(navigator.userAgent)) return;
+  if (/(KinhDichApp|XSMBApp)\//.test(navigator.userAgent)) return;
   window.__tdvAppsMenu = true;
 
   var APPS = [
