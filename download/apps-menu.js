@@ -4,7 +4,7 @@
 (function () {
   if (window.__tdvAppsMenu) return;
   // Trong app Android của hệ thống (WebView tự gắn tên app vào User-Agent) thì không hiện nút.
-  if (/(KinhDichApp|XSMBApp|CoVayApp|LeChuaApp|MeetingApp|JobSearchApp|ConnectDoctorApp|TdvChatApp)\//.test(navigator.userAgent)) return;
+  if (/(KinhDichApp|XSMBApp|CoVayApp|LeChuaApp|MeetingApp|JobSearchApp|ConnectDoctorApp|TdvChatApp|UniApp)\//.test(navigator.userAgent)) return;
   window.__tdvAppsMenu = true;
 
   var APPS = [
@@ -19,7 +19,8 @@
     { name: 'ConnectDoctor', desc: 'Kết nối bệnh nhân và bác sĩ', url: 'https://tuandv.id.vn/download/ConnectDoctor.apk', icon: '🩺' },
     { name: 'RemoteDesk Viewer', desc: 'Điều khiển máy tính từ điện thoại', url: 'https://remote.tuandv.id.vn/dl/RemoteDesk-Viewer-Android.apk', icon: '🖥️' },
     { name: 'RemoteDesk Agent', desc: 'Cho phép điều khiển chiếc điện thoại này', url: 'https://remote.tuandv.id.vn/dl/RemoteDesk-Android.apk', icon: '📲' },
-    { name: 'BirdMonitor', desc: 'Camera và loa trông chim', url: 'https://birdapi.tuandv.id.vn/api/android/apk', icon: '🐦' },
+    { name: 'UniveralMonitor', desc: 'Xem vẹt và người ở nhà: trực tiếp, lịch sử, báo động', url: 'https://tuandv.id.vn/download/UniMonitor.apk', icon: '🦜' },
+    { name: 'BirdMonitor', desc: 'Cài lên điện thoại cạnh lồng: camera và loa', url: 'https://birdapi.tuandv.id.vn/api/android/apk', icon: '🐦' },
   ];
   var ALL = 'https://tuandv.id.vn/download/';
   var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
