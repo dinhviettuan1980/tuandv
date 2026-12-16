@@ -4,7 +4,7 @@
 (function () {
   if (window.__tdvAppsMenu) return;
   // Trong app Android của hệ thống (WebView tự gắn tên app vào User-Agent) thì không hiện nút.
-  if (/(KinhDichApp|XSMBApp|CoVayApp|LeChuaApp|MeetingApp|JobSearchApp|ConnectDoctorApp|TdvChatApp|UniApp|TraSoApp)\//.test(navigator.userAgent)) return;
+  if (/(KinhDichApp|XSMBApp|CoVayApp|LeChuaApp|DaoMauApp|MeetingApp|JobSearchApp|ConnectDoctorApp|TdvChatApp|UniApp|TraSoApp)\//.test(navigator.userAgent)) return;
   window.__tdvAppsMenu = true;
 
   var APPS = [
@@ -14,6 +14,7 @@
     { name: 'XSMB', desc: 'Kết quả xổ số miền Bắc', url: 'https://tuandv.id.vn/download/XSMB.apk', icon: '🎰' },
     { name: 'Học Cờ Vây', desc: '48 bài học cờ vây tương tác', url: 'https://tuandv.id.vn/download/CoVay.apk', icon: '⚫' },
     { name: 'Lễ Chùa Từ Xa', desc: 'Đặt mâm lễ, phát bài khấn tại đền/chùa', url: 'https://tuandv.id.vn/download/LeChua.apk', icon: '🛕' },
+    { name: 'Đạo Mẫu', desc: 'Di sản thờ Mẫu; vấn hầu, dâng lễ, tâm nguyện từ xa', url: 'https://tuandv.id.vn/download/DaoMau.apk', icon: '🪷' },
     { name: 'AI Meeting', desc: 'Ghi âm và tóm tắt cuộc họp', url: 'https://tuandv.id.vn/download/Meeting.apk', icon: '🎙️' },
     { name: 'AI Job Search', desc: 'Dashboard việc làm quét hằng ngày', url: 'https://tuandv.id.vn/download/JobSearch.apk', icon: '💼' },
     { name: 'ConnectDoctor', desc: 'Kết nối bệnh nhân và bác sĩ', url: 'https://tuandv.id.vn/download/ConnectDoctor.apk', icon: '🩺' },
